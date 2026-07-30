@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-[#11131a] text-[#e1e2ec] font-sans antialiased">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClipAI Studio Pro</title>
+    <!-- Tailwind CSS CDN with custom design configuration from DESIGN.md -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        surface: '#11131a',
+                        'surface-dim': '#11131a',
+                        'surface-bright': '#373941',
+                        'surface-container-lowest': '#0b0e15',
+                        'surface-container-low': '#191b22',
+                        'surface-container': '#1d1f27',
+                        'surface-container-high': '#272a31',
+                        'surface-container-highest': '#32353c',
+                        'on-surface': '#e1e2ec',
+                        'on-surface-variant': '#c2c6d6',
+                        'inverse-surface': '#e1e2ec',
+                        'inverse-on-surface': '#2e3038',
+                        outline: '#8c909f',
+                        'outline-variant': '#424753',
+                        'surface-tint': '#afc6ff',
+                        primary: '#afc6ff',
+                        'on-primary': '#002d6c',
+                        'primary-container': '#528dff',
+                        'on-primary-container': '#00275f',
+                        'inverse-primary': '#0059c6',
+                        secondary: '#c6c6c7',
+                        'on-secondary': '#2f3131',
+                        'secondary-container': '#454747',
+                        'on-secondary-container': '#b4b5b5',
+                        tertiary: '#ffb77b',
+                        'on-tertiary': '#4d2700',
+                        'tertiary-container': '#d87802',
+                        'on-tertiary-container': '#432100',
+                        error: '#ffb4ab',
+                        'on-error': '#690005',
+                        'error-container': '#93000a',
+                        'on-error-container': '#ffdad6',
+                        background: '#11131a',
+                        'on-background': '#e1e2ec',
+                        'surface-variant': '#32353c'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['Geist', 'JetBrains Mono', 'monospace']
+                    },
+                    borderRadius: {
+                        'sm': '0.25rem',
+                        'DEFAULT': '0.5rem',
+                        'md': '0.75rem',
+                        'lg': '1rem',
+                        'xl': '1.5rem',
+                        'full': '9999px'
+                    },
+                    spacing: {
+                        base: '4px',
+                        xs: '4px',
+                        sm: '8px',
+                        md: '16px',
+                        lg: '24px',
+                        xl: '32px',
+                        'panel-gutter': '1px',
+                        'container-padding': '12px'
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Custom scrollbar and animations */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #11131a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #32353c;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #424753;
+        }
+        /* Ripple effect */
+        .ripple {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 50%;
+            transform: scale(0);
+            animation: ripple-animation 0.6s linear;
+            pointer-events: none;
+        }
+        @keyframes ripple-animation {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body class="h-full flex flex-col overflow-hidden select-none">
+
+    <!-- Top Navigation Bar -->
+    <header class="h-14 bg-[#11131a] border-b border-[#272a31] flex items-center justify-between px-6 shrink-0">
+        <div class="flex items-center space-x-3">
+            <span class="text-white font-semibold tracking-tight text-[18px]">ClipAI Studio</span>
+            <span class="text-[#8c909f] text-sm">|</span>
+            <span class="text-[#c2c6d6] text-sm font-medium" id="currentProjectTitle">Podcast Highlights #42</span>
+        </div>
+        <div class="flex items-center space-x-4">
+            <!-- API Connected Indicator -->
+            <div class="flex items-center space-x-2 bg-[#191b22] px-3 py-1.5 rounded-full border border-[#272a31]">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span class="text-xs text-[#c2c6d6] font-medium">API: Connected</span>
+            </div>
+            <!-- Help Icon -->
+            <button class="p-1.5 rounded-md hover:bg-[#272a31] text-[#c2c6d6] transition-colors relative overflow-hidden" title="Help">
+                <i data-lucide="help-circle" class="w-5 h-5"></i>
+            </button>
+            <!-- Settings Icon -->
+            <button class="p-1.5 rounded-md hover:bg-[#272a31] text-[#c2c6d6] transition-colors relative overflow-hidden" title="Settings">
+                <i data-lucide="settings" class="w-5 h-5"></i>
+            </button>
+            <!-- Profile Avatar -->
+            <button class="w-8 h-8 rounded-full bg-cover bg-center border border-[#424753] hover:border-primary transition-colors overflow-hidden" style="background-image: url('https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=60')">
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Workspace Container -->
+    <div class="flex-1 flex overflow-hidden">
+
+        <!-- Left Sidebar (Width: 260px) -->
+        <aside class="w-[260px] bg-[#11131a] border-r border-[#272a31] flex flex-col shrink-0">
+            <!-- Choose Input Area -->
+            <div class="p-4 border-b border-[#272a31]">
+                <h3 class="text-xs font-semibold text-[#8c909f] uppercase tracking-wider mb-3">Choose Input</h3>
+                <div class="space-y-2">
+                    <button id="youtubeBtn" class="w-full flex items-center space-x-3 px-3 py-2.5 bg-primary text-[#002d6c] hover:bg-[#99b5ff] rounded font-medium text-sm transition-colors relative overflow-hidden">
+                        <i data-lucide="link" class="w-4 h-4"></i>
+                        <span>Paste YouTube URL</span>
+                    </button>
+                    <button id="uploadBtn" class="w-full flex items-center space-x-3 px-3 py-2.5 bg-[#191b22] hover:bg-[#272a31] text-white border border-[#272a31] rounded font-medium text-sm transition-colors relative overflow-hidden">
+                        <i data-lucide="upload" class="w-4 h-4"></i>
+                        <span>Upload Video</span>
+                    </button>
+                    <input type="file" id="fileInput" class="hidden" accept="video/*">
+                </div>
+            </div>
+
+            <!-- Recent Projects Section -->
+            <div class="flex-1 overflow-y-auto p-4">
+                <h3 class="text-xs font-semibold text-[#8c909f] uppercase tracking-wider mb-3">Recent Projects</h3>
+                <nav class="space-y-1" id="projectsList">
+                    <button class="project-item active w-full flex items-center space-x-3 px-3 py-2.5 rounded font-medium text-sm transition-colors text-left bg-[#1d1f27] text-white border-l-2 border-primary relative overflow-hidden" data-id="p-1">
+                        <i data-lucide="play-square" class="w-4 h-4 text-primary"></i>
+                        <span class="truncate">Podcast Highlights #42</span>
+                    </button>
+                    <button class="project-item w-full flex items-center space-x-3 px-3 py-2.5 rounded font-medium text-sm transition-colors text-left text-[#c2c6d6] hover:bg-[#191b22] relative overflow-hidden" data-id="p-2">
+                        <i data-lucide="play-square" class="w-4 h-4"></i>
+                        <span class="truncate">Marketing Campaign V2</span>
+                    </button>
+                    <button class="project-item w-full flex items-center space-x-3 px-3 py-2.5 rounded font-medium text-sm transition-colors text-left text-[#c2c6d6] hover:bg-[#191b22] relative overflow-hidden" data-id="p-3">
+                        <i data-lucide="trending-up" class="w-4 h-4"></i>
+                        <span class="truncate">Q3 Review Snippets</span>
+                    </button>
+                    <button class="project-item w-full flex items-center space-x-3 px-3 py-2.5 rounded font-medium text-sm transition-colors text-left text-[#c2c6d6] hover:bg-[#191b22] relative overflow-hidden" data-id="p-4">
+                        <i data-lucide="archive" class="w-4 h-4"></i>
+                        <span class="truncate">Archive - Jan 2024</span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Footer Meta -->
+            <div class="p-4 border-t border-[#272a31] flex items-center justify-between text-[11px] text-[#8c909f]">
+                <span class="flex items-center space-x-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    <span>System Ready</span>
+                </span>
+                <span>v2.4.1</span>
+            </div>
+        </aside>
+
+        <!-- Middle Workspace (Fluid Content Viewport) -->
+        <main class="flex-1 bg-[#0b0e15] flex flex-col overflow-y-auto relative">
+            <div class="flex-1 max-w-4xl mx-auto w-full p-8 flex flex-col justify-between min-h-0">
+
+                <!-- Upper workspace content -->
+                <div class="my-auto flex flex-col items-center justify-center text-center space-y-6">
+                    <!-- Icon container -->
+                    <div class="w-16 h-16 rounded-full bg-[#1d1f27] flex items-center justify-center border border-[#272a31]">
+                        <i data-lucide="film" class="w-8 h-8 text-[#afc6ff]"></i>
+                    </div>
+
+                    <!-- Setup Banner -->
+                    <div class="space-y-2">
+                        <h2 class="text-2xl font-semibold text-white tracking-tight">Ready to create clips?</h2>
+                        <p class="text-[#c2c6d6] text-sm max-w-md">Drop a video file here or paste a YouTube link to start identifying viral highlights automatically.</p>
+                    </div>
+
+                    <!-- Direct action buttons -->
+                    <div class="flex items-center space-x-4">
+                        <button id="midUploadBtn" class="flex items-center space-x-2 px-6 py-3 bg-primary hover:bg-[#99b5ff] text-[#002d6c] font-semibold rounded transition-all shadow-md relative overflow-hidden">
+                            <i data-lucide="upload-cloud" class="w-5 h-5"></i>
+                            <span>Upload Video</span>
+                        </button>
+                        <button id="midYoutubeBtn" class="flex items-center space-x-2 px-6 py-3 bg-[#1d1f27] hover:bg-[#272a31] text-white border border-[#272a31] font-semibold rounded transition-all relative overflow-hidden">
+                            <i data-lucide="link-2" class="w-5 h-5 text-primary"></i>
+                            <span>Paste URL</span>
+                        </button>
+                    </div>
+
+                    <!-- Real Progress Loading Bar / Status Logs Area -->
+                    <div id="statusArea" class="hidden w-full max-w-lg bg-[#11131a] border border-[#272a31] rounded-lg p-5 text-left space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm font-semibold text-white" id="progressStatus">Analyzing Video...</span>
+                            <span class="text-sm font-mono text-primary" id="progressPercentage">0%</span>
+                        </div>
+                        <!-- Progress bar container -->
+                        <div class="w-full bg-[#191b22] h-2.5 rounded-full overflow-hidden border border-[#272a31]">
+                            <div id="progressBar" class="bg-primary h-full w-0 transition-all duration-300"></div>
+                        </div>
+                        <!-- Real-time Status Logs -->
+                        <div id="statusLogs" class="bg-[#0b0e15] border border-[#272a31] rounded p-3 h-28 overflow-y-auto text-xs font-mono text-[#c2c6d6] space-y-1">
+                            <div>Waiting to start job...</div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Imports section -->
+                    <div class="w-full max-w-2xl text-left pt-6 border-t border-[#272a31]">
+                        <h4 class="text-xs font-semibold text-[#8c909f] uppercase tracking-wider mb-3">Recent Imports</h4>
+                        <div class="grid grid-cols-2 gap-4" id="recentImportsContainer">
+                            <div class="bg-[#1d1f27] border border-[#272a31] rounded-lg p-4 flex items-center space-x-4 hover:border-primary/50 transition-colors cursor-pointer">
+                                <div class="p-2.5 bg-[#11131a] rounded border border-[#272a31]">
+                                    <i data-lucide="video" class="w-6 h-6 text-[#8c909f]"></i>
+                                </div>
+                                <div class="overflow-hidden">
+                                    <h5 class="text-sm font-medium text-white truncate">Tech_Talk_01.mp4</h5>
+                                    <span class="text-xs text-[#8c909f]">2 hours ago</span>
+                                </div>
+                            </div>
+                            <div class="bg-[#1d1f27] border border-[#272a31] rounded-lg p-4 flex items-center space-x-4 hover:border-primary/50 transition-colors cursor-pointer">
+                                <div class="p-2.5 bg-[#11131a] rounded border border-[#272a31]">
+                                    <i data-lucide="video" class="w-6 h-6 text-[#8c909f]"></i>
+                                </div>
+                                <div class="overflow-hidden">
+                                    <h5 class="text-sm font-medium text-white truncate">Gaming_Highlights_Trim.mov</h5>
+                                    <span class="text-xs text-[#8c909f]">Yesterday</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer support formats information -->
+                <div class="text-center text-xs text-[#8c909f] space-y-1 mt-6">
+                    <p class="uppercase tracking-widest text-[10px] font-semibold text-[#424753]">Supported Formats</p>
+                    <p>MP4, MOV, AVI (Up to 2GB)</p>
+                </div>
+            </div>
+        </main>
+
+        <!-- Right Sidebar (Width: 360px - Candidate Clips Panel) -->
+        <aside class="w-[360px] bg-[#11131a] border-l border-[#272a31] flex flex-col shrink-0">
+            <div class="p-4 border-b border-[#272a31] flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <h3 class="text-sm font-semibold text-white tracking-wide">Candidate Clips</h3>
+                    <span id="clipCount" class="hidden bg-[#272a31] text-[#afc6ff] text-xs font-semibold px-2 py-0.5 rounded-full">0</span>
+                </div>
+                <div class="flex items-center space-x-1.5">
+                    <button class="p-1.5 rounded hover:bg-[#272a31] text-[#8c909f] hover:text-white transition-colors" title="Filter by Virality">
+                        <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+                    </button>
+                    <button class="p-1.5 rounded hover:bg-[#272a31] text-[#8c909f] hover:text-white transition-colors" title="Export All Clips">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Clips Content Area -->
+            <div class="flex-1 overflow-y-auto p-4" id="clipsContainer">
+                <!-- Initial Empty State -->
+                <div id="clipsEmptyState" class="h-full flex flex-col items-center justify-center text-center p-6 space-y-4">
+                    <div class="w-12 h-12 rounded-full bg-[#191b22] border border-[#272a31] flex items-center justify-center">
+                        <i data-lucide="scissors" class="w-5 h-5 text-[#8c909f]"></i>
+                    </div>
+                    <div class="space-y-1">
+                        <h4 class="text-sm font-medium text-white">No clips identified yet</h4>
+                        <p class="text-xs text-[#8c909f] max-w-[240px]">Upload a video or paste a link to start identifying viral highlights automatically.</p>
+                    </div>
+                </div>
+
+                <!-- Rendered Clip Cards List will be dynamically inserted here -->
+            </div>
+        </aside>
+
+    </div>
+
+    <!-- YouTube URL Input Modal -->
+    <div id="youtubeModal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm items-center justify-center z-50 p-4">
+        <div class="w-full max-w-md bg-[#11131a] border border-[#272a31] rounded-lg shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+            <!-- Modal Header -->
+            <div class="px-5 py-4 border-b border-[#272a31] flex items-center justify-between">
+                <div class="flex items-center space-x-2 text-[#afc6ff]">
+                    <i data-lucide="youtube" class="w-5 h-5 text-[#ffb77b]"></i>
+                    <h3 class="text-md font-semibold text-white">Import YouTube Video</h3>
+                </div>
+                <button id="modalCloseBtn" class="p-1 rounded hover:bg-[#272a31] text-[#8c909f] hover:text-white transition-colors">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <!-- Modal Body -->
+            <div class="p-5 space-y-4">
+                <div class="space-y-1.5">
+                    <label for="youtubeUrl" class="text-xs font-medium text-[#8c909f]">YouTube URL</label>
+                    <input type="text" id="youtubeUrl" placeholder="https://www.youtube.com/watch?v=..." class="w-full bg-[#0b0e15] border border-[#272a31] hover:border-[#424753] focus:border-primary rounded px-3.5 py-2 text-sm text-white placeholder-[#8c909f] outline-none transition-colors">
+                </div>
+                <p class="text-[11px] text-[#8c909f]">Our AI will analyze the speech patterns, audience retention cues, and visual changes to select the top 10 clips with highest virality scoring.</p>
+            </div>
+            <!-- Modal Footer -->
+            <div class="px-5 py-3.5 bg-[#0b0e15] border-t border-[#272a31] flex justify-end space-x-3">
+                <button id="cancelBtn" class="px-4 py-2 bg-[#191b22] hover:bg-[#272a31] text-white border border-[#272a31] rounded font-medium text-sm transition-colors relative overflow-hidden">
+                    Cancel
+                </button>
+                <button id="submitBtn" class="px-4 py-2 bg-primary hover:bg-[#99b5ff] text-[#002d6c] rounded font-semibold text-sm transition-colors relative overflow-hidden">
+                    Fetch & Extract
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Client Logic -->
+    <script>
+        // Initialize lucide icons
+        lucide.createIcons();
+
+        // Project State Registry
+        let currentProject = 'p-1';
+        const projectData = {
+            'p-1': {
+                id: 'p-1',
+                title: 'Podcast Highlights #42',
+                status: 'completed',
+                clips: [
+                    { id: 1, title: "The Overnight Success Myth Explained", score: 98, start: "00:45", end: "01:15", duration: "30s" },
+                    { id: 2, title: "How Social Media Algorithms Trap Attention", score: 96, start: "02:10", end: "02:55", duration: "45s" },
+                    { id: 3, title: "Why Micro-Habits Outperform Master Goals", score: 94, start: "05:12", end: "05:52", duration: "40s" },
+                    { id: 4, title: "The Real Cost of Freelancing in 2024", score: 91, start: "08:30", end: "09:00", duration: "30s" },
+                    { id: 5, title: "Navigating High-Stress Situations", score: 89, start: "11:15", end: "12:05", duration: "50s" },
+                    { id: 6, title: "The Art of Constructive Criticism", score: 87, start: "14:02", end: "14:37", duration: "35s" },
+                    { id: 7, title: "Secrets of Highly Empathetic Listeners", score: 86, start: "16:40", end: "17:10", duration: "30s" },
+                    { id: 8, title: "Why Writing is the Ultimate Soft Skill", score: 84, start: "19:22", end: "20:07", duration: "45s" },
+                    { id: 9, title: "Decentralized Teams: Hype vs Reality", score: 82, start: "22:15", end: "22:55", duration: "40s" },
+                    { id: 10, title: "The Single Most Effective Focus Hack", score: 80, start: "25:40", end: "26:15", duration: "35s" }
+                ],
+                source: "Youtube Link"
+            },
+            'p-2': { id: 'p-2', title: 'Marketing Campaign V2', status: 'empty', clips: [], source: '' },
+            'p-3': { id: 'p-3', title: 'Q3 Review Snippets', status: 'empty', clips: [], source: '' },
+            'p-4': { id: 'p-4', title: 'Archive - Jan 2024', status: 'empty', clips: [], source: '' }
+        };
+
+        // Ripple Effect Helper
+        document.querySelectorAll('button').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                const rect = this.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+
+                const ripple = document.createElement('div');
+                ripple.className = 'ripple';
+                ripple.style.left = `${x}px`;
+                ripple.style.top = `${y}px`;
+
+                this.appendChild(ripple);
+                setTimeout(() => ripple.remove(), 600);
+            });
+        });
+
+        // DOM Element Cache
+        const youtubeBtn = document.getElementById('youtubeBtn');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const fileInput = document.getElementById('fileInput');
+
+        const midYoutubeBtn = document.getElementById('midYoutubeBtn');
+        const midUploadBtn = document.getElementById('midUploadBtn');
+
+        const youtubeModal = document.getElementById('youtubeModal');
+        const modalCloseBtn = document.getElementById('modalCloseBtn');
+        const youtubeUrlInput = document.getElementById('youtubeUrl');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const submitBtn = document.getElementById('submitBtn');
+
+        const statusArea = document.getElementById('statusArea');
+        const progressStatus = document.getElementById('progressStatus');
+        const progressPercentage = document.getElementById('progressPercentage');
+        const progressBar = document.getElementById('progressBar');
+        const statusLogs = document.getElementById('statusLogs');
+
+        const clipCount = document.getElementById('clipCount');
+        const clipsContainer = document.getElementById('clipsContainer');
+        const clipsEmptyState = document.getElementById('clipsEmptyState');
+        const currentProjectTitle = document.getElementById('currentProjectTitle');
+        const projectsList = document.getElementById('projectsList');
+        const recentImportsContainer = document.getElementById('recentImportsContainer');
+
+        // Modal triggers
+        function openYoutubeModal() {
+            youtubeModal.classList.remove('hidden');
+            youtubeModal.classList.add('flex');
+            youtubeUrlInput.focus();
+        }
+
+        function closeYoutubeModal() {
+            youtubeModal.classList.remove('flex');
+            youtubeModal.classList.add('hidden');
+            youtubeUrlInput.value = '';
+        }
+
+        youtubeBtn.addEventListener('click', openYoutubeModal);
+        midYoutubeBtn.addEventListener('click', openYoutubeModal);
+        cancelBtn.addEventListener('click', closeYoutubeModal);
+        modalCloseBtn.addEventListener('click', closeYoutubeModal);
+
+        // Upload trigger
+        function triggerUpload() {
+            fileInput.click();
+        }
+        uploadBtn.addEventListener('click', triggerUpload);
+        midUploadBtn.addEventListener('click', triggerUpload);
+
+        // Sidebar Project Switching
+        function bindProjectSwitches() {
+            document.querySelectorAll('.project-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    document.querySelectorAll('.project-item').forEach(i => {
+                        i.classList.remove('active', 'bg-[#1d1f27]', 'text-white', 'border-l-2', 'border-primary');
+                        i.classList.add('text-[#c2c6d6]', 'hover:bg-[#191b22]');
+                        const playIcon = i.querySelector('i[data-lucide]');
+                        if (playIcon) {
+                            playIcon.classList.remove('text-primary');
+                        }
+                    });
+
+                    this.classList.add('active', 'bg-[#1d1f27]', 'text-white', 'border-l-2', 'border-primary');
+                    this.classList.remove('text-[#c2c6d6]', 'hover:bg-[#191b22]');
+                    const playIcon = this.querySelector('i[data-lucide]');
+                    if (playIcon) {
+                        playIcon.classList.add('text-primary');
+                    }
+
+                    const pid = this.getAttribute('data-id');
+                    switchProject(pid);
+                });
+            });
+        }
+        bindProjectSwitches();
+
+        function switchProject(pid) {
+            currentProject = pid;
+            const project = projectData[pid];
+            currentProjectTitle.textContent = project.title;
+            renderClipsForProject(project);
+
+            // If completed project, hide status area, else keep as is
+            if (project.status === 'completed') {
+                statusArea.classList.add('hidden');
+            } else if (project.status === 'processing') {
+                statusArea.classList.remove('hidden');
+            } else {
+                statusArea.classList.add('hidden');
+            }
+        }
+
+        // Render clips on sidebar selection
+        function renderClipsForProject(project) {
+            if (project.status === 'completed' && project.clips && project.clips.length > 0) {
+                clipsEmptyState.classList.add('hidden');
+                clipCount.textContent = project.clips.length;
+                clipCount.classList.remove('hidden');
+
+                clipsContainer.innerHTML = '';
+                project.clips.forEach(clip => {
+                    const card = document.createElement('div');
+                    card.className = "bg-[#1d1f27] border border-[#272a31] rounded-lg p-4 mb-3 hover:border-primary/50 transition-all flex flex-col space-y-3 relative group";
+                    card.innerHTML = `
+                        <div class="flex items-start justify-between">
+                            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20">
+                                Clip ${clip.id} of 10
+                            </span>
+                            <div class="flex items-center space-x-1 text-[#ffb77b] bg-[#4d2700]/30 px-2 py-0.5 rounded border border-[#ffdcc2]/10">
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                                <span class="text-xs font-bold font-mono">${clip.score}% Score</span>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-semibold text-white tracking-tight line-clamp-2">${clip.title}</h4>
+                            <div class="flex items-center space-x-2 mt-1.5 text-xs text-[#8c909f] font-mono">
+                                <i data-lucide="clock" class="w-3.5 h-3.5 text-[#8c909f]"></i>
+                                <span>${clip.start} - ${clip.end}</span>
+                                <span>(${clip.duration})</span>
+                            </div>
+                        </div>
+                        <div class="pt-1.5 flex items-center justify-between border-t border-[#272a31]/60">
+                            <button onclick="downloadClip('${project.id}', ${clip.id - 1})" class="w-full flex items-center justify-center space-x-2 py-2 bg-[#272a31] hover:bg-primary hover:text-[#002d6c] text-white rounded text-xs font-semibold transition-all relative overflow-hidden">
+                                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                                <span>Download Clip</span>
+                            </button>
+                        </div>
+                    `;
+                    clipsContainer.appendChild(card);
+                });
+                lucide.createIcons();
+            } else {
+                clipCount.classList.add('hidden');
+                clipsContainer.innerHTML = '';
+                clipsContainer.appendChild(clipsEmptyState);
+                clipsEmptyState.classList.remove('hidden');
+            }
+        }
+
+        // Initialize state with default active project
+        renderClipsForProject(projectData['p-1']);
+
+        // Download Action Trigger
+        function downloadClip(projectId, index) {
+            const url = `/clip/${projectId}/${index}`;
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Clip_${index + 1}.mp4`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        // Poll & Handle Job Progress UI
+        async function trackJobProgress(jobId, projectObj) {
+            statusArea.classList.remove('hidden');
+            progressBar.style.width = '0%';
+            progressPercentage.textContent = '0%';
+            progressStatus.textContent = 'Initiating processing...';
+            statusLogs.innerHTML = `<div>Starting Clip extraction job...</div>`;
+
+            let isRunning = true;
+            while (isRunning) {
+                await new Promise(r => setTimeout(r, 1000));
+                try {
+                    const res = await fetch(`/status/${jobId}`);
+                    if (!res.ok) throw new Error("Status check failed");
+                    const data = await res.json();
+
+                    const percent = data.progress || 0;
+                    progressBar.style.width = `${percent}%`;
+                    progressPercentage.textContent = `${percent}%`;
+                    progressStatus.textContent = data.message || "Processing video...";
+
+                    // Add logs
+                    statusLogs.innerHTML += `<div>[${new Date().toLocaleTimeString()}] ${data.message} (${percent}%)</div>`;
+                    statusLogs.scrollTop = statusLogs.scrollHeight;
+
+                    if (data.status === 'completed') {
+                        isRunning = false;
+                        projectObj.status = 'completed';
+                        projectObj.clips = data.result.clips;
+
+                        // Render results
+                        switchProject(projectObj.id);
+                        statusLogs.innerHTML += `<div class="text-emerald-400 font-bold">Successfully generated 10 viral clips!</div>`;
+                        statusLogs.scrollTop = statusLogs.scrollHeight;
+
+                        // Hide status panel nicely after a brief delay
+                        setTimeout(() => {
+                            if (currentProject === projectObj.id) {
+                                statusArea.classList.add('hidden');
+                            }
+                        }, 4000);
+                    } else if (data.status === 'failed') {
+                        isRunning = false;
+                        projectObj.status = 'failed';
+                        statusLogs.innerHTML += `<div class="text-rose-400 font-bold">Processing failed: ${data.message}</div>`;
+                        statusLogs.scrollTop = statusLogs.scrollHeight;
+                    }
+                } catch (e) {
+                    statusLogs.innerHTML += `<div class="text-rose-400">Error fetching progress updates: ${e.message}</div>`;
+                    statusLogs.scrollTop = statusLogs.scrollHeight;
+                }
+            }
+        }
+
+        // Paste YouTube URL Submission
+        submitBtn.addEventListener('click', async () => {
+            const url = youtubeUrlInput.value.trim();
+            if (!url) return;
+
+            closeYoutubeModal();
+
+            // Setup new mock project dynamic data
+            const projectId = `p-yt-${Date.now()}`;
+            const cleanTitle = url.includes('v=') ? `YT Extract: ${url.split('v=')[1].substring(0, 8)}` : "Imported YouTube Video";
+
+            const newProject = {
+                id: projectId,
+                title: cleanTitle,
+                status: 'processing',
+                clips: [],
+                source: url
+            };
+            projectData[projectId] = newProject;
+
+            // Add dynamically to Recent Projects List on the sidebar
+            const newProjectBtn = document.createElement('button');
+            newProjectBtn.className = "project-item active w-full flex items-center space-x-3 px-3 py-2.5 rounded font-medium text-sm transition-colors text-left bg-[#1d1f27] text-white border-l-2 border-primary relative overflow-hidden";
+            newProjectBtn.setAttribute('data-id', projectId);
+            newProjectBtn.innerHTML = `
+                <i data-lucide="play-square" class="w-4 h-4 text-primary"></i>
+                <span class="truncate">${cleanTitle}</span>
+            `;
+            // Add dynamic click listeners & insert to DOM
+            projectsList.insertBefore(newProjectBtn, projectsList.firstChild);
+            bindProjectSwitches();
+            switchProject(projectId);
+
+            // Fetch to Backend endpoint
+            try {
+                const res = await fetch('/process-youtube', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ youtube_url: url })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || 'Could not start YouTube process');
+
+                trackJobProgress(data.job_id, newProject);
+            } catch (e) {
+                statusLogs.innerHTML += `<div class="text-rose-400">Error: ${e.message}</div>`;
+            }
+        });
+
+        // File Upload Form Submission
+        fileInput.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            // Setup new mock project data
+            const projectId = `p-up-${Date.now()}`;
+            const cleanTitle = file.name;
+
+            const newProject = {
+                id: projectId,
+                title: cleanTitle,
+                status: 'processing',
+                clips: [],
+                source: cleanTitle
+            };
+            projectData[projectId] = newProject;
+
+            // Add dynamic card to sidebar projects list
+            const newProjectBtn = document.createElement('button');
+            newProjectBtn.className = "project-item active w-full flex items-center space-x-3 px-3 py-2.5 rounded font-medium text-sm transition-colors text-left bg-[#1d1f27] text-white border-l-2 border-primary relative overflow-hidden";
+            newProjectBtn.setAttribute('data-id', projectId);
+            newProjectBtn.innerHTML = `
+                <i data-lucide="play-square" class="w-4 h-4 text-primary"></i>
+                <span class="truncate">${cleanTitle}</span>
+            `;
+            projectsList.insertBefore(newProjectBtn, projectsList.firstChild);
+            bindProjectSwitches();
+            switchProject(projectId);
+
+            // Add to "Recent Imports" grid in viewport
+            const recentImportCard = document.createElement('div');
+            recentImportCard.className = "bg-[#1d1f27] border border-[#272a31] rounded-lg p-4 flex items-center space-x-4 hover:border-primary/50 transition-colors cursor-pointer";
+            recentImportCard.innerHTML = `
+                <div class="p-2.5 bg-[#11131a] rounded border border-[#272a31]">
+                    <i data-lucide="video" class="w-6 h-6 text-[#8c909f]"></i>
+                </div>
+                <div class="overflow-hidden">
+                    <h5 class="text-sm font-medium text-white truncate">${file.name}</h5>
+                    <span class="text-xs text-[#8c909f]">Just now</span>
+                </div>
+            `;
+            recentImportsContainer.insertBefore(recentImportCard, recentImportsContainer.firstChild);
+            lucide.createIcons();
+
+            // Upload via multipart form
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const res = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || 'Upload failed');
+
+                trackJobProgress(data.job_id, newProject);
+            } catch (e) {
+                statusLogs.innerHTML += `<div class="text-rose-400">Error: ${e.message}</div>`;
+            }
+        });
+    </script>
+</body>
+</html>
